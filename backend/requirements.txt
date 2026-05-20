@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+# PTE Describe Image — Backend Dependencies
+# Tested on Python 3.10, 3.11, 3.12, 3.14
+# ─────────────────────────────────────────────────────────────
+
+# ── Web framework ─────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# ── Config ────────────────────────────────────────────────────
+pydantic>=2.7.1
+pydantic-settings>=2.2.1
+
+# ── STT ───────────────────────────────────────────────────────
+# openai-whisper: pure PyTorch, no native DLL — works everywhere
+openai-whisper>=20240930
+# faster-whisper: optional, faster on GPU (requires ctranslate2 native DLL)
+# faster-whisper>=1.0.2
+
+# ── Image understanding ───────────────────────────────────────
+transformers>=4.41.0
+torch>=2.2.0
+torchvision>=0.17.0
+Pillow>=10.0.0
+
+# ── Content scoring ───────────────────────────────────────────
+sentence-transformers>=2.7.0
+
+# ── NLP ───────────────────────────────────────────────────────
+spacy>=3.7.0
+# Run after install: python -m spacy download en_core_web_sm
+nltk>=3.8.0
+scikit-learn>=1.4.0
+
+# ── Audio processing ──────────────────────────────────────────
+librosa>=0.10.0
+pydub>=0.25.1
+# webrtcvad-wheels works on Python 3.12+; fallback for older: webrtcvad
+webrtcvad-wheels>=2.0.10
+soundfile>=0.12.0
+
+# ── Pronunciation (Azure — optional) ─────────────────────────
+# Uncomment if you have an Azure Speech key:
+# azure-cognitiveservices-speech>=1.37.0
+
+# ── OCR (optional) ────────────────────────────────────────────
+# Uncomment for chart/slide text extraction:
+# pytesseract>=0.3.10
+
+# ── Utilities ─────────────────────────────────────────────────
+numpy>=1.24.0
+scipy>=1.11.0
+httpx>=0.27.0
+tqdm>=4.66.0
