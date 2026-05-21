@@ -73,11 +73,10 @@ def _score_azure(wav_path: Path, transcript: str) -> PronunciationResult:
 
     intelligibility = (accuracy * 0.5 + completeness * 0.3 + fluency * 0.2)
 
-    # Map to 0-5
-    composite = accuracy * 0.5 + prosody * 0.3 + intelligibility * 0.2
-    pron_score = _composite_to_score(composite)
+    # Map to 0-5 based on strict rubric
+    pron_score = _apply_rubric(accuracy, prosody, intelligibility)
 
-    logger.info(f"Azure pronunciation: acc={accuracy:.2f}, prosody={prosody:.2f} → {pron_score}")
+    logger.info(f"Azure pronunciation: acc={accuracy:.2f}, prosody={prosody:.2f}, intell={intelligibility:.2f} → {pron_score}")
 
     return PronunciationResult(
         pronunciation_score=pron_score,
@@ -155,18 +154,17 @@ def _score_fallback(wav_path: Path, reference_transcript: str) -> PronunciationR
         prosody = get_prosody_features(wav_path)
         # Pitch variability as a proxy for stress quality
         pitch_std = prosody["pitch_std_hz"]
-        # Native-like English speech: pitch std ≈ 40-80 Hz
-        stress_quality = min(pitch_std / 60.0, 1.0) if pitch_std > 0 else 0.5
+        # Native-like English speech: pitch std > 25 Hz is usually sufficient
+        stress_quality = min(pitch_std / 25.0, 1.0) if pitch_std > 0 else 0.5
     except Exception:
         stress_quality = 0.5
 
     intelligibility = min(accuracy * 1.1, 1.0)
-    composite = accuracy * 0.6 + stress_quality * 0.2 + intelligibility * 0.2
-    pron_score = _composite_to_score(composite)
+    pron_score = _apply_rubric(accuracy, stress_quality, intelligibility)
 
     logger.info(
         f"wav2vec2 pronunciation: WER={wer:.3f}, acc={accuracy:.3f}, "
-        f"stress={stress_quality:.3f} → {pron_score}"
+        f"stress={stress_quality:.3f}, intell={intelligibility:.3f} → {pron_score}"
     )
 
     return PronunciationResult(
@@ -180,8 +178,12 @@ def _score_fallback(wav_path: Path, reference_transcript: str) -> PronunciationR
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+import re
+
 def _word_error_rate(reference: str, hypothesis: str) -> float:
     """Compute WER using dynamic programming."""
+    reference = re.sub(r'[^\w\s]', '', reference).lower()
+    hypothesis = re.sub(r'[^\w\s]', '', hypothesis).lower()
     ref_words = reference.split()
     hyp_words = hypothesis.split()
     if not ref_words:
@@ -206,12 +208,18 @@ def _word_error_rate(reference: str, hypothesis: str) -> float:
     return d[len(ref_words)][len(hyp_words)] / len(ref_words)
 
 
-def _composite_to_score(composite: float) -> int:
-    """Map composite [0–1] → integer [0–5]."""
-    thresholds = [0.92, 0.78, 0.62, 0.45, 0.25]
-    for idx, threshold in enumerate(thresholds):
-        if composite >= threshold:
-            return 5 - idx
+def _apply_rubric(accuracy: float, stress_quality: float, intelligibility: float) -> int:
+    """Map metrics to integer [0–5] based on PTE rubric."""
+    if intelligibility >= 0.75 and accuracy >= 0.75 and stress_quality >= 0.75:
+        return 5
+    if intelligibility >= 0.60 and accuracy >= 0.60 and stress_quality >= 0.60:
+        return 4
+    if intelligibility >= 0.45 and accuracy >= 0.45:
+        return 3
+    if intelligibility >= 0.30 and accuracy >= 0.30:
+        return 2
+    if intelligibility >= 0.15 and accuracy >= 0.15:
+        return 1
     return 0
 
 

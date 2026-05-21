@@ -1,0 +1,12 @@
+{
+  "submission_id": "f4ae597c-1ea2-48da-9d25-fa7fdcfeac94",
+  "image_id": "img_001",
+  "image_type": "general",
+  "audio_path": "C:\\Users\\kunwa\\Desktop\\Describe Image Model\\backend\\data\\submissions\\f4ae597c-1ea2-48da-9d25-fa7fdcfeac94.wav",
+  "transcript": "This clustered bar chart displays annual revenue from 2019 to 2023 across four regions. North America consistently leads, surpassing $400 million in 2023. Following a general revenue dip in 2020, all regions including Europe, Asia Pacific, and Latin America demonstrate a steady, positive growth trend.",
+  "content_score": 4,
+  "pronunciation_score": 2,
+  "fluency_score": 2,
+  "final_score": 8,
+  "timestamp": "2026-05-21T07:43:12.704084"
+}

@@ -35,16 +35,16 @@ register_model("fluency_scorer", True)   # rule-based, always available
 # ── Rubric thresholds ─────────────────────────────────────────────────────────
 # (wpm_min, wpm_max, max_pauses, max_long_pauses, max_reps, max_false_starts)
 _RUBRIC = [
-    # score 5
-    dict(wpm_min=115, wpm_max=165, max_pauses=1, max_long_pauses=0, max_reps=0, max_fs=1),
-    # score 4
-    dict(wpm_min=95, wpm_max=175, max_pauses=3, max_long_pauses=0, max_reps=1, max_fs=2),
-    # score 3
-    dict(wpm_min=75, wpm_max=190, max_pauses=5, max_long_pauses=1, max_reps=2, max_fs=3),
-    # score 2
-    dict(wpm_min=55, wpm_max=210, max_pauses=8, max_long_pauses=2, max_reps=4, max_fs=5),
-    # score 1
-    dict(wpm_min=30, wpm_max=240, max_pauses=99, max_long_pauses=4, max_reps=99, max_fs=99),
+    # Score 5:
+    dict(wpm_min=80, wpm_max=200, max_pauses=3, max_long_pauses=1, max_reps=2, max_fs=2),
+    # Score 4:
+    dict(wpm_min=60, wpm_max=220, max_pauses=5, max_long_pauses=2, max_reps=4, max_fs=4),
+    # Score 3:
+    dict(wpm_min=50, wpm_max=240, max_pauses=8, max_long_pauses=3, max_reps=6, max_fs=6),
+    # Score 2:
+    dict(wpm_min=30, wpm_max=260, max_pauses=12, max_long_pauses=5, max_reps=8, max_fs=8),
+    # Score 1:
+    dict(wpm_min=10, wpm_max=300, max_pauses=20, max_long_pauses=8, max_reps=12, max_fs=12),
 ]
 
 
@@ -121,12 +121,8 @@ def _apply_rubric(
     Check rubric rows top-down (score 5 → 1).
     Return the highest score all conditions are satisfied for.
     """
-    if speech_ratio < 0.3:
+    if speech_ratio < 0.15:
         return 0   # predominantly silence → broken speech
-
-    for score, criteria in enumerate(reversed(_RUBRIC), start=1):
-        score = 5 - (len(_RUBRIC) - score)   # 5, 4, 3, 2, 1
-        score = 5 - list(reversed(_RUBRIC)).index(criteria)
 
     for target_score in range(5, 0, -1):
         c = _RUBRIC[5 - target_score]
@@ -140,7 +136,7 @@ def _apply_rubric(
             return target_score
 
     # Still speaking but very poor quality
-    return 1 if speech_ratio > 0.3 else 0
+    return 1 if speech_ratio > 0.15 else 0
 
 
 # Patch: _RUBRIC dicts need max_false_starts key
@@ -161,25 +157,24 @@ def score(wav_path: Path, word_segments: list[dict]) -> FluencyResult:
                         [{"word": str, "start": float, "end": float}, …]
     """
     # ── Pause stats via VAD ───────────────────────────────────────────────────
+    import librosa
     try:
-        pause_stats = get_pauses(
-            wav_path,
-            short_threshold_s=settings.short_pause_threshold_s,
-            long_threshold_s=settings.long_pause_threshold_s,
-        )
-    except Exception as exc:
-        logger.warning(f"VAD pause detection failed: {exc}")
-        pause_stats = {
-            "pause_count": 0,
-            "long_pause_count": 0,
-            "avg_pause_duration_s": 0.0,
-            "total_duration_s": 0.0,
-            "speech_time_s": 0.0,
-            "speech_ratio": 1.0,
-        }
+        total_duration_s = librosa.get_duration(path=wav_path)
+    except Exception:
+        total_duration_s = word_segments[-1]["end"] if word_segments else 0.0
 
-    total_duration_s = pause_stats["total_duration_s"]
-    speech_ratio     = pause_stats["speech_ratio"]
+    vad_stats = get_pauses(
+        wav_path,
+        short_threshold_s=settings.short_pause_threshold_s,
+        long_threshold_s=settings.long_pause_threshold_s
+    )
+
+    pause_stats = {
+        "pause_count": vad_stats["pause_count"],
+        "long_pause_count": vad_stats["long_pause_count"],
+        "avg_pause_duration_s": vad_stats["avg_pause_duration_s"],
+    }
+    speech_ratio = vad_stats["speech_ratio"]
 
     # ── Word-level metrics ────────────────────────────────────────────────────
     wpm         = _compute_wpm(word_segments, total_duration_s)

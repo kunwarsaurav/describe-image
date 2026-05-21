@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # ── Fluency thresholds ────────────────────────────────────────────────────
-    short_pause_threshold_s: float = 0.25   # pause > this → counted
+    short_pause_threshold_s: float = 0.50   # pause > this → counted
     long_pause_threshold_s: float = 1.0     # pause > this → long pause
     false_start_max_duration_s: float = 0.20
 

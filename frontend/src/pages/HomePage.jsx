@@ -5,7 +5,7 @@ import AudioRecorder from "../components/AudioRecorder";
 import ImageDisplay from "../components/ImageDisplay";
 import LoadingSpinner from "../components/LoadingSpinner";
 
-const PREP_TIME = 25; // seconds — PTE standard
+const PREP_TIME = 5; // seconds — PTE standard
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -213,7 +213,7 @@ export default function HomePage() {
               </h3>
               <p style={{ fontSize: "0.85rem", marginBottom: "1.25rem" }}>
                 {phase === "select"
-                  ? "Select an image and press Start to begin the 25-second preparation."
+                  ? "Select an image and press Start to begin the 5-second preparation."
                   : phase === "prep"
                   ? "Recording will begin automatically when the countdown reaches zero."
                   : "Describe the image clearly and completely. Be specific about trends, values, and relationships."}
@@ -458,7 +458,7 @@ export default function HomePage() {
 
 const INSTRUCTION_STEPS = [
   "Select an image from the gallery",
-  "Press Start — you get 25s to study the image",
+  "Press Start — you get 5s to study the image",
   "Recording begins automatically",
   "Describe the image clearly (trends, labels, relationships)",
   "Press Stop then Submit for scoring",

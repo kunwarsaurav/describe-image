@@ -1,0 +1,12 @@
+{
+  "submission_id": "20f00c99-986f-4c2b-8f45-bc17c764128d",
+  "image_id": "img_001",
+  "image_type": "general",
+  "audio_path": "C:\\Users\\kunwa\\Desktop\\Describe Image Model\\backend\\data\\submissions\\20f00c99-986f-4c2b-8f45-bc17c764128d.wav",
+  "transcript": "The provided bar chart illustrate the annual revenue in millions of US dollars across four distinct raisins. North America Europe is a Pacific and Latin America home over the five year period from 2019 to 2023. It is clear from the graph that North America consistently generated the highest revenue throughout the time frame starting at over 300 million in 2019 and picking it. Well over 400 million in 2023. Conversely, Latin America consistently recorded the lowest figure remaining under 200 million for most.",
+  "content_score": 3,
+  "pronunciation_score": 2,
+  "fluency_score": 1,
+  "final_score": 6,
+  "timestamp": "2026-05-21T17:46:27.428644"
+}

@@ -1,0 +1,12 @@
+{
+  "submission_id": "0b14dc9e-9dc5-47f6-acec-67a84d910b73",
+  "image_id": "img_001",
+  "image_type": "general",
+  "audio_path": "C:\\Users\\kunwa\\Desktop\\Describe Image Model\\backend\\data\\submissions\\0b14dc9e-9dc5-47f6-acec-67a84d910b73.wav",
+  "transcript": "The provided image is the detail bar chart that illustrates the number of people deciding within a specific reason. It clear the demonstrate demographic variation highlighting how the population is distributed. We can observe the certain areas exhibits a significantly higher concentration of individual compared to others. Overall this visualization, this visual representation effectively conveys the relationship between the difference, geographic sectors and the corresponding inhabitants total providing valuable insights into regional settlement patterns.",
+  "content_score": 6,
+  "pronunciation_score": 2,
+  "fluency_score": 4,
+  "final_score": 12,
+  "timestamp": "2026-05-21T18:58:03.911927"
+}

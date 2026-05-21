@@ -1,0 +1,12 @@
+{
+  "submission_id": "80b002d7-d1a7-449a-a2a1-3762a42a3573",
+  "image_id": "img_001",
+  "image_type": "general",
+  "audio_path": "C:\\Users\\kunwa\\Desktop\\Describe Image Model\\backend\\data\\submissions\\80b002d7-d1a7-449a-a2a1-3762a42a3573.wav",
+  "transcript": "The provided image is a detailed bar chart that illustrates the number of people residing within a specific region. It clearly demonstrates demographic variations, highlighting how the population is distributed. We can observe that certain areas exhibit a significantly higher concentration of individuals compared to others. Overall, this visual representation effectively conveys the relationship between different geographic sectors and their corresponding inhabitant totals, providing valuable insights into regional settlement patterns.",
+  "content_score": 6,
+  "pronunciation_score": 3,
+  "fluency_score": 3,
+  "final_score": 12,
+  "timestamp": "2026-05-21T18:30:31.161803"
+}

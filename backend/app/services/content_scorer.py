@@ -103,14 +103,39 @@ def _is_blank_or_irrelevant(transcript: str, sim: float) -> bool:
 
 # ── Score 0-6 mapper ──────────────────────────────────────────────────────────
 
-def _map_to_score(raw: float) -> int:
+def _apply_rubric(
+    sem_sim: float,
+    kw_cov: float,
+    ent_cov: float,
+    rels_count: int,
+    lex_rich: float,
+    rep_ratio: float,
+) -> int:
     """
-    Map raw weighted score to integer 0-6.
-    raw is in [0, _MAX_RAW]; we scale to [0, 6].
+    Apply PTE Describe Image strict rules cascade.
     """
-    scaled = (raw / _MAX_RAW) * 6.0
-    score = int(round(scaled))
-    return max(0, min(6, score))
+    no_rep = 1.0 - rep_ratio
+
+    # Score 6: fully accurate, nuanced relationships, ease & precision of vocab
+    if sem_sim >= 0.50 and kw_cov >= 0.40 and rels_count >= 2 and lex_rich >= 0.30 and no_rep >= 0.75:
+        return 6
+    # Score 5: main features accurate, some relationships, variety of expressions
+    if sem_sim >= 0.40 and kw_cov >= 0.30 and rels_count >= 1 and lex_rich >= 0.25 and no_rep >= 0.65:
+        return 5
+    # Score 4: some accurate descriptions, basic relationships, sufficient vocab with some repetition
+    if sem_sim >= 0.30 and kw_cov >= 0.20 and lex_rich >= 0.20 and no_rep >= 0.50:
+        return 4
+    # Score 3: superficial, narrow vocab, repeated simple expressions
+    if sem_sim >= 0.20 and kw_cov >= 0.15 and lex_rich >= 0.15:
+        return 3
+    # Score 2: minimal, some inaccuracies, limited vocab
+    if sem_sim >= 0.10 and (kw_cov >= 0.10 or ent_cov >= 0.10):
+        return 2
+    # Score 1: disconnected elements, restricted vocab
+    if sem_sim >= 0.05 or ent_cov >= 0.05:
+        return 1
+    # Score 0: completely irrelevant
+    return 0
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
@@ -139,10 +164,9 @@ def score(
 
     # ── Feature 2: Keyword coverage ───────────────────────────────────────────
     ref_keywords = extract_keywords(image_description)
-    # Also include keywords from features dict
-    for f_list in (features.get("main_features", []), features.get("details", [])):
-        for item in f_list:
-            ref_keywords += extract_keywords(item)
+    # Include only main features to avoid unfairly penalizing the score for missing minute details
+    for item in features.get("main_features", []):
+        ref_keywords += extract_keywords(item)
     ref_keywords = list(set(ref_keywords))
 
     kw_cov = compute_keyword_coverage(ref_keywords, transcript)
@@ -152,36 +176,32 @@ def score(
 
     # ── Feature 4: Relationship detection bonus ───────────────────────────────
     rels_in_transcript = extract_relationships(transcript)
-    rel_bonus = min(len(rels_in_transcript) / 3.0, 1.0)   # 0–1, capped at 3 rels
+    rels_count = len(rels_in_transcript)
 
     # ── Feature 5: Lexical richness ───────────────────────────────────────────
     lex_rich = type_token_ratio(transcript)
 
     # ── Feature 6: Repetition penalty ────────────────────────────────────────
     rep_ratio = compute_repetition_ratio(transcript)
-    no_rep = 1.0 - rep_ratio   # higher is better
-
-    # ── Weighted raw score ────────────────────────────────────────────────────
-    raw = (
-        _WEIGHTS["semantic_sim"]   * sem_sim  +
-        _WEIGHTS["keyword_cov"]    * kw_cov   +
-        _WEIGHTS["entity_cov"]     * ent_cov  +
-        _WEIGHTS["relationship"]   * rel_bonus +
-        _WEIGHTS["lexical_rich"]   * lex_rich  +
-        _WEIGHTS["no_repetition"]  * no_rep
-    )
 
     logger.debug(
         f"Content features: sim={sem_sim:.3f}, kw_cov={kw_cov:.3f}, "
-        f"ent_cov={ent_cov:.3f}, rel={rel_bonus:.3f}, "
-        f"lex={lex_rich:.3f}, rep={rep_ratio:.3f} → raw={raw:.3f}"
+        f"ent_cov={ent_cov:.3f}, rels_count={rels_count}, "
+        f"lex={lex_rich:.3f}, rep={rep_ratio:.3f}"
     )
 
     # ── Check for blank / irrelevant response ─────────────────────────────────
     if _is_blank_or_irrelevant(transcript, sem_sim):
         content_score = 0
     else:
-        content_score = _map_to_score(raw)
+        content_score = _apply_rubric(
+            sem_sim=sem_sim,
+            kw_cov=kw_cov,
+            ent_cov=ent_cov,
+            rels_count=rels_count,
+            lex_rich=lex_rich,
+            rep_ratio=rep_ratio
+        )
 
     return ContentResult(
         content_score=content_score,

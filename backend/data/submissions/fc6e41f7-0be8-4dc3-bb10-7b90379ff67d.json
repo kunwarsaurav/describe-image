@@ -1,0 +1,12 @@
+{
+  "submission_id": "fc6e41f7-0be8-4dc3-bb10-7b90379ff67d",
+  "image_id": "img_001",
+  "image_type": "general",
+  "audio_path": "C:\\Users\\kunwa\\Desktop\\Describe Image Model\\backend\\data\\submissions\\fc6e41f7-0be8-4dc3-bb10-7b90379ff67d.wav",
+  "transcript": "The provided bar chart illustrated the annual revenue in millions of US dollars across four distinct reasons. North America, Europe, Asia, Pacific, and Latin America. Over five year period from 2019 to 2023. It is clear from the craft that North America consistently generated the highest revenue throughout the time frame, starting at over 300 million in 2019 and picking it well over 400 million in 2023. Conversely, Latin America consistently recorded the lowest figure remaining under 200 million for most of the period. Notably, all four reasons experienced.",
+  "content_score": 3,
+  "pronunciation_score": 1,
+  "fluency_score": 1,
+  "final_score": 5,
+  "timestamp": "2026-05-21T17:16:03.390120"
+}
